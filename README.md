@@ -1,209 +1,95 @@
-# 🏪 Digital Vyapari v2.0 — Improved Edition
+# Digital Vyapari v2.0 (React + Node/Express + PostgreSQL)
 
-A modern JavaFX application for managing farmer supplies, inventory, and shopkeeper orders — powered by Firebase.
+A modern **React + Vite** web application backed by **Node.js + Express + PostgreSQL** — designed so you can inspect and manage all tables (`users`, `farmer_data`, `orders`) directly in **DBeaver** or **pgAdmin**.
 
----
+**Live demo:** https://sahiltikande.github.io/Digital-Vyapari/ (GitHub Pages, Demo Mode: sample data stays in your browser; real accounts need the API and PostgreSQL running locally). Rebuild it with `npm run build:pages`; the output in `dist-pages/` is published on the `gh-pages` branch.
 
-## 🚀 What's New in v2.0
+The original JavaFX + Firebase desktop version is kept at the git tag `v1-javafx`.
 
-| Feature | Old Version | New Version |
-|--------|-------------|-------------|
-| UI Style | Inline styles, inconsistent | Centralized CSS + UIHelper factory |
-| Navigation | Button-grid home | Professional sidebar navigation |
-| Dashboard | None | Stats cards + bar/pie charts |
-| AI Insights | None | Top sellers, slow movers, alerts |
-| Search & Filter | None | Live search + category filter |
-| Dark Mode | None | Toggle in sidebar |
-| Export | None | CSV export for materials & orders |
-| PDF Invoice | Basic | Professional iText layout |
-| Code Quality | Spaghetti | MVC with clean separation |
-| Error Handling | Minimal | Comprehensive with UI feedback |
+## Features
 
----
+- **Role-based portals** — Separate **Vyapari** and **Shopkeeper** accounts with `scrypt` password hashing and signed session tokens
+- **Vyapari Dashboard** — KPI cards, stock bar chart, smart insights, recent entries, and low-stock alerts
+- **New Supply Entry** — Farmer & produce form with live total summary, validation, and **PDF invoice download** (`jsPDF`)
+- **Inventory** — Searchable, category-filtered, sortable table with **CSV export**
+- **Marketplace** — Responsive produce grid with category chips, search, and **PostgreSQL transactional order placement** (`SELECT ... FOR UPDATE`)
+- **Orders** — Status filter chips with counts, search, sortable table, **CSV export**, and status updates for Vyaparis (`Pending` / `Completed` / `Cancelled`)
+- **Analytics** — Value pie chart, stock by category bar chart, top produce chart, and ranked cards
+- **About** — Product overview, features, team cards, and tech stack
+- **Light & Dark Mode** — Persisted theme toggle in the sidebar
+- **Demo Mode** — Optional local browser mode (`localStorage`) for instant offline exploration
 
-## 📁 Project Structure
+## Project Structure
 
-```
-src/main/java/com/digitalvyapari/
-├── Main.java                        ← Entry point
-├── Controller/
-│   ├── FarmerController.java        ← Firebase submit + PDF
-│   ├── LoginController.java         ← Firebase Auth REST API
-│   ├── MaterialController.java      ← Data + AI insights
-│   └── ShopkeeperController.java    ← Orders + inventory
-├── Utils/
-│   ├── FirebaseUtil.java            ← Firebase init (thread-safe)
-│   ├── Session.java                 ← User session + dark mode
-│   └── UIHelper.java                ← Centralized UI factory
-└── view/
-    ├── WelcomePage.java             ← Landing page
-    ├── LoginRegisterPage.java       ← Auth screen
-    ├── Sidebar.java                 ← Reusable sidebar nav
-    ├── VyapariHome.java             ← Vyapari dashboard
-    ├── Farmer.java                  ← Farmer entry form
-    ├── MaterialsView.java           ← Inventory table + search
-    ├── AnalyticsView.java           ← Charts + AI insights
-    ├── ShopkeeperHomePage.java      ← Shopkeeper browse + buy
-    ├── OrdersPage.java              ← Orders table
-    └── AboutUs.java                 ← Team info page
+```text
+├── index.html
+├── package.json
+├── vite.config.js            # Proxies /api to http://127.0.0.1:4000
+├── .env.example              # Copy to .env and set your PostgreSQL password
+├── public/assets/images/     # front_welcome.jpg, logo.jpg, sahil.png, gaurav.jpg, kiran.jpg
+├── server/
+│   ├── config.js             # Env config (PostgreSQL, API_PORT, JWT_SECRET)
+│   ├── schema.sql            # PostgreSQL schema (users, farmer_data, orders)
+│   ├── db.js                 # Auto-creates database & runs schema.sql
+│   ├── auth.js               # scrypt password hashing + HMAC-SHA256 bearer tokens
+│   ├── seed.js               # Optional sample data seeder
+│   └── index.js              # Express REST API (/api/*) + static dist serving
+└── src/                      # React frontend (Vite)
 ```
 
----
+## Setup & Run
 
-## 🛠️ Prerequisites
+### 1. Configure `.env`
 
-| Tool | Required Version |
-|------|-----------------|
-| Java JDK | 17 or higher |
-| Maven | 3.8+ |
-| Internet | For Firebase connection |
+Copy `.env.example` to `.env` and fill in your local PostgreSQL password (and port if you use PG 18 or 16):
 
----
+```env
+PGHOST=127.0.0.1
+PGPORT=5432        # PG 17: 5432 | PG 18: 5433 | PG 16: 5434
+PGUSER=postgres
+PGPASSWORD=YOUR_PASSWORD
+PGDATABASE=digital_vyapari
 
-## ⚡ How to Run
+API_PORT=4000
+JWT_SECRET=a-long-random-secret
+```
 
-### Option 1: Maven (Recommended)
+### 2. Install & initialize
 
 ```bash
-# Step 1: Clean and build
-mvn clean package -DskipTests
-
-# Step 2: Run
-mvn javafx:run
+npm install
+npm run seed      # Optional: creates DB/tables and adds sample inventory & orders
 ```
 
-### Option 2: Direct JAR (after build)
+### 3. Run backend + frontend
 
 ```bash
-mvn clean package -DskipTests
-java -jar target/digital-vyapari-2.0-SNAPSHOT-shaded.jar
+npm run dev:all   # Runs Express API (port 4000) + Vite (port 5173)
 ```
 
-### Option 3: VS Code / IntelliJ
+Or separately:
 
-1. Open this repository root in your IDE
-2. Maven will auto-resolve dependencies
-3. Run `Main.java`
-
----
-
-## 🔑 Firebase Configuration
-
-The `firebase-key.json` is already included in `src/main/resources/`.
-
-**Firebase Project:** `myfxproject-cc36b`  
-**Database URL:** `https://myfxproject-cc36b-default-rtdb.firebaseio.com/`
-
-> ⚠️ If you want to use your own Firebase project:
-> 1. Go to Firebase Console → Project Settings → Service Accounts
-> 2. Generate a new private key
-> 3. Replace `src/main/resources/firebase-key.json`
-> 4. Update the database URL in `FirebaseUtil.java`
-
----
-
-## 🗄️ Firebase Database Structure
-
-```
-myfxproject-cc36b/
-├── users/
-│   └── {uid}/
-│       ├── email, name, mobile, address, role, createdAt
-├── farmer_data/
-│   └── {key}/
-│       ├── name, email, address
-│       ├── materialType, material
-│       ├── quantity, rate, finalPrice
-│       ├── timestamp, status
-├── orders/
-│   └── {key}/
-│       ├── name, address, material, type
-│       ├── quantity, rate, total
-│       ├── timestamp, status
-└── posts/
-    └── {key}/
-        └── type, material, quantity, price
+```bash
+npm run server    # Terminal 1: API at http://127.0.0.1:4000
+npm run dev       # Terminal 2: UI  at http://127.0.0.1:5173
 ```
 
----
+## Connect in DBeaver
 
-## 🤖 AI Features
+1. Start the server once (or run `npm run seed`) so the `digital_vyapari` database and tables are created automatically.
+2. In **DBeaver**, click **New Database Connection → PostgreSQL**:
+   - **Host:** `127.0.0.1`
+   - **Port:** `5432` *(or whichever `PGPORT` you set in `.env`)*
+   - **Database:** `digital_vyapari`
+   - **Username:** `postgres`
+   - **Password:** your PostgreSQL password
+3. Click **Test Connection → Finish**. Expand **`digital_vyapari → Schemas → public → Tables`**:
+   - `users`
+   - `farmer_data`
+   - `orders`
 
-The app includes rule-based "smart" features from `MaterialController`:
+## Team
 
-- **Top Sellers** — Sorted by quantity descending
-- **Slow Movers** — Items with lowest stock
-- **Low Stock Alerts** — Items below 10 kg threshold
-- **Auto-complete Search** — Filters by partial material name
-- **Smart Insights** — Dashboard summary with color-coded cards
-- **Value Analysis** — Total inventory value per category
-
----
-
-## 🎨 UI Design System
-
-All UI components go through `UIHelper.java`:
-
-```java
-// Buttons
-UIHelper.primaryButton("Text")    // Green
-UIHelper.secondaryButton("Text")  // Blue
-UIHelper.dangerButton("Text")     // Red
-UIHelper.warningButton("Text")    // Orange
-UIHelper.outlineButton("Text")    // Outlined green
-
-// Fields
-UIHelper.styledTextField("Placeholder")
-UIHelper.styledPasswordField("Placeholder")
-
-// Labels / Badges
-UIHelper.successBadge("In Stock")
-UIHelper.dangerBadge("Low Stock")
-UIHelper.warningBadge("Pending")
-UIHelper.infoBadge("Category")
-
-// Alerts
-UIHelper.showInfo("Title", "Message")
-UIHelper.showError("Title", "Message")
-UIHelper.showConfirm("Title", "Message")  // returns boolean
-```
-
----
-
-## 📦 Dependencies
-
-| Library | Version | Purpose |
-|---------|---------|---------|
-| JavaFX | 21.0.1 | UI framework |
-| Firebase Admin SDK | 9.5.0 | Realtime database |
-| Google Auth | 1.19.0 | Firebase credentials |
-| iText PDF | 5.5.13.3 | Invoice generation |
-| Apache POI | 5.2.3 | Excel export |
-| ControlsFX | 11.1.2 | Extra UI components |
-| JSON (org.json) | 20230227 | Firebase Auth REST |
-
----
-
-## 🐛 Troubleshooting
-
-| Problem | Solution |
-|---------|----------|
-| `firebase-key.json not found` | Check file is in `src/main/resources/` |
-| Firebase connection error | Check internet connection |
-| JavaFX not found | Run with `mvn javafx:run`, not bare `java` |
-| Login fails | Verify Firebase Auth is enabled in console |
-| PDF not opening | Check default PDF viewer is set |
-
----
-
-## 👥 Team
-
-- **Siddhesh Dhumal** — Lead Developer
-- **Pratik Pacharne** — Backend Developer  
-- **Gaurav Kate** — UI Developer
+- **Sahil Tikande** — Main Developer (Backend & API)
+- **Gaurav Kate** — Frontend Developer
 - **Kiran Jathar** — Database Developer
-- **Mr. Shashikant Bagal** — Project Guide
-
----
-
-*Built with ❤️ using Java, JavaFX, and Firebase*
